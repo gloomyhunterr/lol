@@ -14,6 +14,7 @@ import {
   Upload,
 } from "lucide-react";
 import { readAndCompressScreenshot } from "@/lib/audio-utils";
+import { analyzeExcuseRadar } from "@/lib/excuse-radar";
 
 interface ProofTribunalProps {
   defenseText: string;
@@ -308,6 +309,50 @@ export function ProofTribunal({
           placeholder="Speak above OR write what you completed in Hindi, Hinglish, Tamil, or English... (Pro tip: try pasting a real screenshot vs an excuse!)"
           className="mt-1.5 w-full resize-y border-2 border-[#14110F] bg-[#FBF8F3] px-3 py-2.5 text-sm font-medium text-[#14110F] placeholder:text-[#5A534C]/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF4D00]"
         />
+
+        {defenseText.trim().length > 0 && (() => {
+          const radar = analyzeExcuseRadar(defenseText);
+          const badgeClasses =
+            radar.riskLevel === "HIGH"
+              ? "bg-[#FEF2F2] text-[#D92D20]"
+              : radar.riskLevel === "WATCH"
+                ? "bg-[#FFFBEB] text-[#B45309]"
+                : "bg-[#ECFDF3] text-[#127A4B]";
+
+          return (
+            <div
+              aria-label="Local excuse radar"
+              className="mt-2 flex flex-wrap items-center justify-between gap-2 border border-[#14110F] bg-[#F4EEE4] px-2.5 py-1.5"
+            >
+              <span
+                className={`border border-[#14110F] px-2 py-0.5 font-mono-tabular text-[10px] font-extrabold ${badgeClasses}`}
+              >
+                EXCUSE RADAR · {radar.riskScore}% ({radar.riskLevel})
+              </span>
+
+              <div className="flex flex-wrap gap-1.5">
+                {radar.signals.length === 0 ? (
+                  <span className="font-mono-tabular text-[10px] font-semibold text-[#5A534C]">
+                    No procrastination triggers detected yet
+                  </span>
+                ) : (
+                  radar.signals.map((sig) => (
+                    <span
+                      key={sig.code}
+                      className={`border border-[#14110F] px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold ${
+                        sig.polarity === "proof"
+                          ? "bg-[#ECFDF3] text-[#127A4B]"
+                          : "bg-white text-[#D92D20]"
+                      }`}
+                    >
+                      {sig.label}
+                    </span>
+                  ))
+                )}
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {/* Screenshot Proof Dropzone -> Sarvam Clef Vision */}

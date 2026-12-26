@@ -53,3 +53,38 @@ export function calculateShippedStreak(entries: JudgeResult[]): number {
   }
   return streak;
 }
+
+export function calculateDocketStats(entries: JudgeResult[]): {
+  total: number;
+  shipped: number;
+  busted: number;
+  shipRatePercent: number;
+  avgExcusePercent: number;
+} {
+  if (entries.length === 0) {
+    return {
+      total: 0,
+      shipped: 0,
+      busted: 0,
+      shipRatePercent: 0,
+      avgExcusePercent: 0,
+    };
+  }
+
+  let shipped = 0;
+  let totalExcuse = 0;
+  for (const entry of entries) {
+    if (entry.verdict === "SHIPPED") shipped += 1;
+    totalExcuse += entry.excuseIndex;
+  }
+
+  const total = entries.length;
+  const busted = total - shipped;
+  return {
+    total,
+    shipped,
+    busted,
+    shipRatePercent: Math.round((shipped / total) * 100),
+    avgExcusePercent: Math.round(totalExcuse / total),
+  };
+}

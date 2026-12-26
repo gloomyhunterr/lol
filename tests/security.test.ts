@@ -93,10 +93,10 @@ describe("isLocalRequest & resolveApiKey", () => {
 describe("redactSecrets", () => {
   it("scrubs sk_ tokens, Bearer headers, subscription headers, and known env secret", () => {
     const raw =
-      "Failed calling Sarvam: api-subscription-key: sk_85xqrvh1_YWOTF9KZ7grz3l1TSk3ONtwg and Bearer tok_1234567890abcdef";
+      "Failed calling Sarvam: api-subscription-key: sk_fakefixture_999999_FAKE_TEST_VALUE_000 and Bearer tok_1234567890abcdef";
     const scrubbed = redactSecrets(raw, "custom_exact_secret_value");
-    expect(scrubbed).not.toContain("sk_85xqrvh1");
-    expect(scrubbed).not.toContain("YWOTF9KZ");
+    expect(scrubbed).not.toContain("sk_fakefixture");
+    expect(scrubbed).not.toContain("FAKE_TEST_VALUE");
     expect(scrubbed).not.toContain("tok_1234567890abcdef");
     expect(scrubbed).toContain("[REDACTED");
 

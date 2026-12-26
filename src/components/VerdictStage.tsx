@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  Check,
+  Copy,
   Download,
   Languages,
   Loader2,
@@ -11,6 +13,7 @@ import {
   ShieldAlert,
   Volume2,
 } from "lucide-react";
+import { formatShareVerdictText } from "@/lib/excuse-radar";
 import { SUPPORTED_LANGUAGES, getPersonaById } from "@/lib/personas";
 import { downloadVerdictCardPng } from "@/lib/verdict-share-card";
 import type { JudgeResult, SupportedLanguageCode } from "@/lib/types";
@@ -43,11 +46,13 @@ export function VerdictStage({
     nextStep: string;
   } | null>(null);
   const [translateError, setTranslateError] = useState<string | null>(null);
+  const [copiedSummary, setCopiedSummary] = useState(false);
 
   useEffect(() => {
     setTranslatedBlock(null);
     setTranslateError(null);
     setIsPlaying(false);
+    setCopiedSummary(false);
 
     if (result?.languageCode) {
       setTranslateTarget(result.languageCode === "en-IN" ? "hi-IN" : "en-IN");
@@ -339,14 +344,50 @@ export function VerdictStage({
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => downloadVerdictCardPng(result)}
-          className="docket-btn flex items-center justify-center gap-2 bg-[#14110F] px-4 py-2 text-xs font-extrabold text-[#FBF8F3]"
-        >
-          <Download className="h-3.5 w-3.5 text-[#FF4D00]" aria-hidden="true" />
-          <span>Download Verdict Card (PNG)</span>
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              const summary = formatShareVerdictText({
+                ...result,
+                roastHeadline: shownHeadline,
+                roastText: shownText,
+                tacticalNextStep: shownNextStep,
+              });
+              if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+                void navigator.clipboard
+                  .writeText(summary)
+                  .then(() => {
+                    setCopiedSummary(true);
+                    window.setTimeout(() => setCopiedSummary(false), 2000);
+                  })
+                  .catch(() => {});
+              }
+            }}
+            className="docket-btn flex items-center justify-center gap-1.5 bg-white px-3 py-2 text-xs font-extrabold text-[#14110F]"
+          >
+            {copiedSummary ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-[#127A4B]" aria-hidden="true" />
+                <span>Copied!</span>
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5 text-[#FF4D00]" aria-hidden="true" />
+                <span>Copy Summary</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => downloadVerdictCardPng(result)}
+            className="docket-btn flex items-center justify-center gap-2 bg-[#14110F] px-4 py-2 text-xs font-extrabold text-[#FBF8F3]"
+          >
+            <Download className="h-3.5 w-3.5 text-[#FF4D00]" aria-hidden="true" />
+            <span>Download Verdict Card (PNG)</span>
+          </button>
+        </div>
       </div>
 
       {translateError && (

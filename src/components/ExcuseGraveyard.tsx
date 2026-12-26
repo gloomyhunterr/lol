@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Archive, Trash2 } from "lucide-react";
+import { calculateDocketStats } from "@/lib/graveyard-storage";
 import { getPersonaById } from "@/lib/personas";
 import type { JudgeResult } from "@/lib/types";
 
@@ -20,13 +21,14 @@ export function ExcuseGraveyard({
 }: ExcuseGraveyardProps) {
   const [filter, setFilter] = useState<"ALL" | "BUSTED" | "SHIPPED">("ALL");
 
+  const stats = calculateDocketStats(entries);
   const filtered =
     filter === "ALL" ? entries : entries.filter((item) => item.verdict === filter);
 
   return (
     <section aria-label="Excuse graveyard docket" className="docket-card bg-white p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#14110F] pb-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Archive className="h-4 w-4 text-[#FF4D00]" aria-hidden="true" />
           <h2 className="font-display text-lg font-extrabold tracking-tight">
             05 · COURT DOCKET & EXCUSE GRAVEYARD
@@ -34,6 +36,16 @@ export function ExcuseGraveyard({
           <span className="border border-[#14110F] bg-[#F4EEE4] px-2 py-0.5 font-mono-tabular text-[11px] font-bold">
             {entries.length} FILED
           </span>
+          {stats.total > 0 && (
+            <>
+              <span className="border border-[#14110F] bg-[#ECFDF3] px-2 py-0.5 font-mono-tabular text-[11px] font-bold text-[#127A4B]">
+                {stats.shipRatePercent}% SHIP RATE
+              </span>
+              <span className="border border-[#14110F] bg-[#FEF2F2] px-2 py-0.5 font-mono-tabular text-[11px] font-bold text-[#D92D20]">
+                AVG {stats.avgExcusePercent}% EXCUSE
+              </span>
+            </>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
